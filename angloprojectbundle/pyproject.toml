@@ -4,9 +4,12 @@ version = "0.0.1"
 authors = [{ name = "azure.tevosian@gmail.com" }]
 requires-python = ">=3.10,<3.13"
 dependencies = [
-    "azure-ai-documentintelligence>=1.0.0",
     "azure-ai-contentunderstanding>=1.0.0b1",
+    "azure-storage-blob>=12.22.0",
     "azure-core>=1.30.0",
+    "databricks-vectorsearch>=0.63",
+    "langgraph>=0.2.76",
+    "openai>=1.69.0",
     "python-dotenv>=1.0.1",
 ]
 
@@ -21,6 +24,7 @@ dev = [
 
 [project.scripts]
 main = "angloprojectbundle.main:main"
+setup-databricks = "angloprojectbundle.setup_databricks:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -31,3 +35,9 @@ packages = ["src/angloprojectbundle"]
 
 [tool.ruff]
 line-length = 120
+extend-exclude = ["prototype_arch"]
+
+[tool.pytest.ini_options]
+markers = [
+    "integration: tests that require live external services",
+]
