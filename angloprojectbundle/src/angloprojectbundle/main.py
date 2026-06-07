@@ -1,23 +1,33 @@
-import argparse
-from databricks.sdk.runtime import spark
-from angloprojectbundle import taxis
+from angloprojectbundle.config import get_settings
+from angloprojectbundle.content_understanding import (
+    ContentUnderstandingConfig,
+    analyze_file,
+    extract_markdown,
+    save_result,
+)
 
 
-def main():
-    # Process command-line arguments
-    parser = argparse.ArgumentParser(
-        description="Databricks job with catalog and schema parameters",
+def main() -> None:
+    settings = get_settings()
+
+    config = ContentUnderstandingConfig(
+        endpoint=settings.content_understanding_endpoint,
+        key=settings.content_understanding_key,
     )
-    parser.add_argument("--catalog", required=True)
-    parser.add_argument("--schema", required=True)
-    args = parser.parse_args()
 
-    # Set the default catalog and schema
-    spark.sql(f"USE CATALOG {args.catalog}")
-    spark.sql(f"USE SCHEMA {args.schema}")
+    result = analyze_file(
+        file_path="data/3463550.pdf",
+        config=config,
+    )
 
-    # Example: just find all taxis from a sample catalog
-    taxis.find_all_taxis().show(5)
+    markdown = extract_markdown(result)
+
+    print("=" * 80)
+    print("MARKDOWN PREVIEW")
+    print("=" * 80)
+    print(markdown[:2000])
+
+    save_result(result, "outputs/content_understanding_result.json")
 
 
 if __name__ == "__main__":
